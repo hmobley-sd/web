@@ -10,7 +10,7 @@ interactive link-analysis graph with an exportable lead sheet.
 ```
 src/
   threat_intel.py   # loader + case-insensitive lookup for data/threat_intel.json
-  ingest.py         # (next) multi-hop Etherscan ingestion
+  ingest.py         # multi-hop Etherscan V2 ingestion (ETH, internal, ERC-20)
   heuristics.py     # (next) peel-chain + common gas-funder detection
   app.py            # (next) Streamlit + PyVis dashboard
 data/
@@ -27,6 +27,32 @@ pip install -r requirements.txt
 cp .env.example .env   # then add your ETHERSCAN_API_KEY
 pytest -q
 ```
+
+## Ingestion
+
+```bash
+python -m src.ingest 0xSEED --hops 3 --direction out -v
+```
+
+This crawls up to 3 hops from the seed, fetching normal, internal and ERC-20
+transfers for each address. It writes `edges.csv`, `nodes.csv` and `meta.json`
+to `reports/trace_<seed>_<timestamp>/` and prints every threat-intel hit with
+its path from the seed.
+
+- **Rate limiting:** at least 0.25s between requests, with backoff retries when
+  Etherscan reports a rate limit. Responses are cached in `data/cache/`
+  (`--no-cache` to skip).
+- **Filtering:** drops zero-value, failed, self and contract-creation transfers;
+  ETH below `--min-eth` (0.001); dust on allowlisted tokens (e.g. < 1 USDT);
+  and spam tokens (fake USDT/USDC/WETH contracts, names with URLs or "claim"
+  bait). Use `--verified-tokens-only` to drop all non-allowlisted tokens.
+- **Stopping rules (`stop_reason` in nodes.csv):** `known_entity` (CEX, bridge,
+  mixer: recorded, not expanded), `max_hops`, `high_activity` (a full page of
+  results, so probably a service), `branch_cap` (only the `--max-branch`
+  largest counterparties per address are followed) and `address_cap`
+  (`--max-addresses` limits total API calls).
+- **Gas funding:** `first_funder` in nodes.csv is the earliest incoming ETH
+  transfer to each expanded address, for the common-funder heuristic.
 
 ## Threat intel database
 
