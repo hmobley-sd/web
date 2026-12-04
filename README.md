@@ -11,7 +11,7 @@ interactive link-analysis graph with an exportable lead sheet.
 src/
   threat_intel.py   # loader + case-insensitive lookup for data/threat_intel.json
   ingest.py         # multi-hop Etherscan V2 ingestion (ETH, internal, ERC-20)
-  heuristics.py     # (next) peel-chain + common gas-funder detection
+  heuristics.py     # peel chains, common gas funders, risky funding
   app.py            # (next) Streamlit + PyVis dashboard
 data/
   threat_intel.json # sanctions / mixer / bridge / CEX attribution DB
@@ -53,6 +53,34 @@ its path from the seed.
   (`--max-addresses` limits total API calls).
 - **Gas funding:** `first_funder` in nodes.csv is the earliest incoming ETH
   transfer to each expanded address, for the common-funder heuristic.
+
+## Heuristics
+
+```bash
+python -m src.heuristics reports/trace_<seed>_<timestamp>
+```
+
+This writes `heuristics.json` and `nodes_annotated.csv`, which adds a
+`heuristic_flags` column to each node, into the trace folder.
+
+- **Peel chains:** an address receives funds, sends one to three small
+  "peels" (together at most 30% of what it received), and forwards the rest
+  (at least 50%) to the next address. Its outputs must total 90-105% of its
+  inputs, and the forwarding transfer can't happen before the funds arrive.
+  Assets are checked separately, and chains need at least 2 linked steps.
+  Peels into known exchanges are listed separately as likely cash-outs.
+- **Common gas funders:** expanded, unattributed wallets grouped by the address
+  that first sent them ETH. If the funder is unattributed, the cluster is
+  `strong`. If it's a known service (an exchange hot wallet, a mixer), it's
+  `weak_shared_service`, because those fund thousands of unrelated users.
+- **Risky funding:** a wallet whose first ETH came straight from a mixer,
+  bridge or sanctioned address.
+
+Limits: the seed has no recorded incoming transfers in an `--direction out`
+trace, and hop-3 addresses aren't expanded. So an outbound 3-hop trace shows
+at most 2 peel steps, which is why the default minimum is 2. Use
+`--direction both` to include the seed. These findings are leads. Every one
+includes transaction hashes so it can be checked on-chain.
 
 ## Threat intel database
 
