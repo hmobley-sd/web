@@ -1,0 +1,16 @@
+# --- Ingestion ---
+requests>=2.31,<3
+python-dotenv>=1.0
+eth-utils>=4.0          # EIP-55 checksum validation / address normalization
+eth-hash[pycryptodome]>=0.7
+
+# --- Analysis ---
+pandas>=2.1
+networkx>=3.2
+
+# --- Dashboard ---
+streamlit>=1.32
+pyvis>=0.3.2
+
+# --- Dev ---
+pytest>=8.0

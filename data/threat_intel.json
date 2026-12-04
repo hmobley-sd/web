@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "last_reviewed": "2026-12-04",
+    "chain": "ethereum",
+    "chain_id": 1,
+    "description": "Seed threat-intelligence database for the Ethereum sanctions tracer. Addresses are stored EIP-55 checksummed; matching must be done case-insensitively.",
+    "disclaimer": "Investigative lead data only. Sanctions designations change. Before taking any compliance or legal action, verify every 'ofac_sanctioned' entry against the live OFAC SDN list and confirm exchange attributions through the exchange's law-enforcement portal.",
+    "sources": {
+      "ofac_sdn": "https://sanctionssearch.ofac.treas.gov/",
+      "ofac_recent_actions": "https://ofac.treasury.gov/recent-actions",
+      "etherscan_labels": "https://etherscan.io/labelcloud"
+    }
+  },
+
+  "categories": {
+    "ofac_sanctioned": {
+      "threat_level": "critical",
+      "color": "red",
+      "hex": "#d62728",
+      "description": "Address listed on the OFAC SDN list (or directly attributed in an OFAC designation).",
+      "investigator_action": "Possible sanctions violation. Escalate to compliance or legal immediately."
+    },
+    "mixer": {
+      "threat_level": "critical",
+      "color": "red",
+      "hex": "#d62728",
+      "description": "Coin mixer or tumbler contract used to break on-chain traceability.",
+      "investigator_action": "Trace deposits and withdrawals by amount and timing correlation."
+    },
+    "bridge": {
+      "threat_level": "high",
+      "color": "orange",
+      "hex": "#ff7f0e",
+      "description": "Cross-chain bridge or swap router. Funds leave Ethereum visibility here.",
+      "investigator_action": "Pivot to the destination chain using the bridge's deposit memo or event logs."
+    },
+    "cex": {
+      "threat_level": "medium",
+      "color": "blue",
+      "hex": "#1f77b4",
+      "description": "Centralized exchange hot or cold wallet. A KYC off-ramp and possible subpoena target.",
+      "investigator_action": "Identify the upstream deposit address and serve legal process or a preservation request on the exchange."
+    },
+    "unattributed": {
+      "threat_level": "unknown",
+      "color": "gray",
+      "hex": "#7f7f7f",
+      "description": "No attribution in this database.",
+      "investigator_action": "Apply behavioral heuristics (peel chain, gas funder, deposit-address patterns)."
+    }
+  },
+
+  "entities": [
+    {
+      "address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+      "label": "Ronin Bridge Exploiter (Lazarus Group)",
+      "entity": "Lazarus Group (DPRK)",
+      "category": "ofac_sanctioned",
+      "sanctions": {
+        "program": "DPRK3",
+        "designated": "2022-04-14",
+        "status": "active"
+      },
+      "tags": ["dprk", "lazarus", "bridge-hack", "ronin"],
+      "notes": "Primary receiving address for the ~$620M Ronin Bridge theft (March 2022). Added to the SDN entry for Lazarus Group."
+    },
+    {
+      "address": "0xa0e1c89Ef1a489c9C7dE96311eD5Ce5D32c20E4B",
+      "label": "Lazarus Group (Ronin laundering)",
+      "entity": "Lazarus Group (DPRK)",
+      "category": "ofac_sanctioned",
+      "sanctions": {
+        "program": "DPRK3",
+        "designated": "2022-04-22",
+        "status": "active"
+      },
+      "tags": ["dprk", "lazarus", "ronin"],
+      "notes": "Added to the Lazarus SDN entry in the follow-on update of 2022-04-22."
+    },
+    {
+      "address": "0x3Cffd56B47B7b41c56258D9C7731ABaDc360E073",
+      "label": "Lazarus Group (Ronin laundering)",
+      "entity": "Lazarus Group (DPRK)",
+      "category": "ofac_sanctioned",
+      "sanctions": {
+        "program": "DPRK3",
+        "designated": "2022-04-22",
+        "status": "active"
+      },
+      "tags": ["dprk", "lazarus", "ronin"],
+      "notes": "Added to the Lazarus SDN entry in the follow-on update of 2022-04-22."
+    },
+    {
+      "address": "0x53b6936513e738f44FB50d2b9476730C0Ab3Bfc1",
+      "label": "Lazarus Group (Ronin laundering)",
+      "entity": "Lazarus Group (DPRK)",
+      "category": "ofac_sanctioned",
+      "sanctions": {
+        "program": "DPRK3",
+        "designated": "2022-04-22",
+        "status": "active"
+      },
+      "tags": ["dprk", "lazarus", "ronin"],
+      "notes": "Added to the Lazarus SDN entry in the follow-on update of 2022-04-22."
+    },
+
+    {
+      "address": "0xd90e2f925DA726b50C4Ed8D0Fb90Ad053324F31b",
+      "label": "Tornado Cash: Router",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "router"],
+      "notes": "OFAC removed Tornado Cash from the SDN list on 2025-03-21 after Van Loon v. Treasury (5th Cir.). It is still a critical-risk mixer for tracing purposes."
+    },
+    {
+      "address": "0x722122dF12D4e14e13Ac3b6895a86e84145b6967",
+      "label": "Tornado Cash: Proxy",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "proxy"],
+      "notes": "Legacy proxy that routes deposits and withdrawals to the fixed-denomination pools."
+    },
+    {
+      "address": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc",
+      "label": "Tornado Cash: 0.1 ETH Pool",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "pool", "eth"],
+      "denomination": "0.1 ETH",
+      "notes": ""
+    },
+    {
+      "address": "0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936",
+      "label": "Tornado Cash: 1 ETH Pool",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "pool", "eth"],
+      "denomination": "1 ETH",
+      "notes": ""
+    },
+    {
+      "address": "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF",
+      "label": "Tornado Cash: 10 ETH Pool",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "pool", "eth"],
+      "denomination": "10 ETH",
+      "notes": ""
+    },
+    {
+      "address": "0xA160cdAB225685dA1d56aa342Ad8841c3b53f291",
+      "label": "Tornado Cash: 100 ETH Pool",
+      "entity": "Tornado Cash",
+      "category": "mixer",
+      "sanctions": {
+        "program": "CYBER2",
+        "designated": "2022-08-08",
+        "status": "delisted",
+        "delisted": "2025-03-21"
+      },
+      "tags": ["tornado-cash", "mixer", "pool", "eth"],
+      "denomination": "100 ETH",
+      "notes": ""
+    },
+
+    {
+      "address": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+      "label": "THORChain: Router",
+      "entity": "THORChain",
+      "category": "bridge",
+      "tags": ["thorchain", "cross-chain-swap", "native-btc-exit"],
+      "notes": "Heavily used to swap ETH to native BTC with no KYC (e.g., Bybit hack laundering, Feb 2025). The destination chain and address are in the transaction memo."
+    },
+    {
+      "address": "0xEB4C2781e4ebA804CE9a9803C67d0893436bB27D",
+      "label": "RenBridge: renBTC Token",
+      "entity": "Ren Protocol",
+      "category": "bridge",
+      "tags": ["renbridge", "renbtc", "btc-exit", "legacy"],
+      "notes": "Burning renBTC releases native BTC. Used by Lazarus during 2021-2022. Ren 1.0 was sunset in Dec 2022, so treat this as a historical indicator."
+    },
+    {
+      "address": "0x1A2a1c938CE3eC39b6D47113c7955bAa9DD454F2",
+      "label": "Ronin Bridge (v2)",
+      "entity": "Sky Mavis / Ronin",
+      "category": "bridge",
+      "tags": ["ronin", "sidechain"],
+      "notes": "Bridge contract drained in the March 2022 Lazarus hack."
+    },
+    {
+      "address": "0x3ee18B2214AFF97000D974cf647E7C347E8fa585",
+      "label": "Wormhole: Portal Token Bridge",
+      "entity": "Wormhole",
+      "category": "bridge",
+      "tags": ["wormhole", "multi-chain"],
+      "notes": ""
+    },
+    {
+      "address": "0x98f3c9e6E3fAce36bAAd05FE09d375Ef1464288B",
+      "label": "Wormhole: Core Bridge",
+      "entity": "Wormhole",
+      "category": "bridge",
+      "tags": ["wormhole", "multi-chain"],
+      "notes": ""
+    },
+    {
+      "address": "0x8731d54E9D02c286767d56ac03e8037C07e01e98",
+      "label": "Stargate: Router",
+      "entity": "Stargate / LayerZero",
+      "category": "bridge",
+      "tags": ["stargate", "layerzero", "multi-chain"],
+      "notes": ""
+    },
+    {
+      "address": "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5",
+      "label": "Across Protocol: SpokePool",
+      "entity": "Across Protocol",
+      "category": "bridge",
+      "tags": ["across", "l2"],
+      "notes": ""
+    },
+    {
+      "address": "0x2796317b0fF8538F253012862c06787Adfb8cEb6",
+      "label": "Synapse: Bridge",
+      "entity": "Synapse Protocol",
+      "category": "bridge",
+      "tags": ["synapse", "multi-chain"],
+      "notes": ""
+    },
+    {
+      "address": "0x6b7a87899490EcE95443e979cA9485CBE7E71522",
+      "label": "Multichain (Anyswap): Router v4",
+      "entity": "Multichain",
+      "category": "bridge",
+      "tags": ["multichain", "anyswap", "defunct"],
+      "notes": "Multichain collapsed in July 2023. Transfers here are mostly historical."
+    },
+    {
+      "address": "0x4Dbd4fc535Ac27206064B68FfCf827b0A60BAB3f",
+      "label": "Arbitrum: Delayed Inbox",
+      "entity": "Arbitrum (Offchain Labs)",
+      "category": "bridge",
+      "tags": ["arbitrum", "l2", "canonical-bridge"],
+      "notes": "Canonical ETH deposit path to Arbitrum One."
+    },
+    {
+      "address": "0x99C9fc46f92E8a1c0deC1b1747d010903E884bE1",
+      "label": "Optimism: L1 Standard Bridge",
+      "entity": "Optimism",
+      "category": "bridge",
+      "tags": ["optimism", "l2", "canonical-bridge"],
+      "notes": ""
+    },
+    {
+      "address": "0x40ec5B33f54e0E8A33A975908C5BA1c14e5BbbDf",
+      "label": "Polygon: ERC20 Predicate",
+      "entity": "Polygon PoS",
+      "category": "bridge",
+      "tags": ["polygon", "canonical-bridge", "erc20"],
+      "notes": ""
+    },
+    {
+      "address": "0x8484Ef722627bf18ca5Ae6BcF031c23E6e922B30",
+      "label": "Polygon: Ether Predicate",
+      "entity": "Polygon PoS",
+      "category": "bridge",
+      "tags": ["polygon", "canonical-bridge", "eth"],
+      "notes": ""
+    },
+
+    {
+      "address": "0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE",
+      "label": "Binance 1 (Hot Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+      "label": "Binance 14 (Hot Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": "Main deposit sweep destination."
+    },
+    {
+      "address": "0x21a31Ee1afC51d94C2eFcCAa2092aD1028285549",
+      "label": "Binance 15 (Hot Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0xDFd5293D8e347dFe59E90eFd55b2956a1343963d",
+      "label": "Binance 16 (Hot Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0xBE0eB53F46cd790Cd13851d5EFf43D12404d33E8",
+      "label": "Binance 7 (Cold Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "cold",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0xF977814e90dA44bFA03b6295A0616a897441aceC",
+      "label": "Binance 8 (Hot Wallet)",
+      "entity": "Binance",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["binance"],
+      "le_portal": "https://www.binance.com/en/support/law-enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0x71660c4005BA85c37ccec55d0C4493E66Fe775d3",
+      "label": "Coinbase 1 (Hot Wallet)",
+      "entity": "Coinbase",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["coinbase", "us-regulated"],
+      "le_portal": "https://www.coinbase.com/legal/law_enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0x503828976D22510aad0201ac7EC88293211D23Da",
+      "label": "Coinbase 2 (Hot Wallet)",
+      "entity": "Coinbase",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["coinbase", "us-regulated"],
+      "le_portal": "https://www.coinbase.com/legal/law_enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43",
+      "label": "Coinbase 10 (Hot Wallet)",
+      "entity": "Coinbase",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["coinbase", "us-regulated"],
+      "le_portal": "https://www.coinbase.com/legal/law_enforcement",
+      "notes": ""
+    },
+    {
+      "address": "0x2910543Af39abA0Cd09dBb2D50200b3E800A63D2",
+      "label": "Kraken 1 (Hot Wallet)",
+      "entity": "Kraken",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["kraken", "us-regulated"],
+      "notes": ""
+    },
+    {
+      "address": "0x0A869d79a7052C7f1b55a8EbAbbEa3420F0D1E13",
+      "label": "Kraken 2",
+      "entity": "Kraken",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["kraken", "us-regulated"],
+      "notes": ""
+    },
+    {
+      "address": "0x6cC5F688a315f3dC28A7781717a9A798a59fDA7b",
+      "label": "OKX (Hot Wallet)",
+      "entity": "OKX",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["okx"],
+      "notes": ""
+    },
+    {
+      "address": "0xd24400ae8BfEBb18cA49Be86258a3C749cf46853",
+      "label": "Gemini 1",
+      "entity": "Gemini",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["gemini", "us-regulated"],
+      "notes": ""
+    },
+    {
+      "address": "0xaB5C66752a9e8167967685F1450532fB96d5d24f",
+      "label": "HTX (Huobi) 1",
+      "entity": "HTX (Huobi)",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["htx", "huobi"],
+      "notes": ""
+    },
+    {
+      "address": "0x2B5634C42055806a59e9107ED44D43c426E58258",
+      "label": "KuCoin 1",
+      "entity": "KuCoin",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["kucoin"],
+      "notes": ""
+    },
+    {
+      "address": "0x6262998Ced04146fA42253a5C0AF90CA02dfd2A3",
+      "label": "Crypto.com 1",
+      "entity": "Crypto.com",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["crypto.com"],
+      "notes": ""
+    },
+    {
+      "address": "0xf89d7b9c864f589bbF53a82105107622B35EaA40",
+      "label": "Bybit (Hot Wallet)",
+      "entity": "Bybit",
+      "category": "cex",
+      "wallet_type": "hot",
+      "tags": ["bybit"],
+      "notes": ""
+    }
+  ]
+}
