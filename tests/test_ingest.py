@@ -63,6 +63,7 @@ def test_verified_token_addresses_are_checksummed():
     (addr(501), "FREE", "Visit uni-claim.com to claim", (False, "bait_text")),
     (addr(502), "$ 500 Reward", "x", (False, "bait_text")),
     (addr(503), "PEPE", "Pepe", (False, None)),
+    (addr(504), "<script>x</script>", "x", (False, "bait_text")),
 ])
 def test_classify_token(contract, symbol, name, expected):
     assert classify_token(contract, symbol, name) == expected

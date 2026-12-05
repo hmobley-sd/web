@@ -12,7 +12,7 @@ src/
   threat_intel.py   # loader + case-insensitive lookup for data/threat_intel.json
   ingest.py         # multi-hop Etherscan V2 ingestion (ETH, internal, ERC-20)
   heuristics.py     # peel chains, common gas funders, risky funding
-  app.py            # (next) Streamlit + PyVis dashboard
+  app.py            # Streamlit + PyVis dashboard and lead sheet
 data/
   threat_intel.json # sanctions / mixer / bridge / CEX attribution DB
 reports/            # generated lead sheets and graphs (git-ignored)
@@ -81,6 +81,35 @@ trace, and hop-3 addresses aren't expanded. So an outbound 3-hop trace shows
 at most 2 peel steps, which is why the default minimum is 2. Use
 `--direction both` to include the seed. These findings are leads. Every one
 includes transaction hashes so it can be checked on-chain.
+
+## Dashboard
+
+```bash
+streamlit run src/app.py
+```
+
+- **Sidebar:** load a saved trace from `reports/`, or run a new one (it uses
+  `ETHERSCAN_API_KEY` from `.env`, or asks for a key that isn't saved).
+- **Link graph:** an interactive PyVis graph. Red = OFAC sanctioned or mixer,
+  orange = bridge, blue = exchange, gray = unattributed. ★ is the seed, a
+  purple ring (◆) marks a heuristic flag, and dashed purple edges are gas
+  funding. Hover over a node or edge for amounts, dates and transaction
+  hashes; double-click a node to open it on Etherscan. You can filter by hop,
+  asset and minimum value, show only paths to flagged addresses, or hide
+  unattributed dead ends.
+- **Lead sheet:** every attributed or flagged address, ranked P1-P4, with
+  amounts received and sent, first and last seen, sample transactions, path
+  from the seed, a recommended action and the exchange's law-enforcement
+  portal. For an exchange wallet, the address that sent to it is named as the
+  probable customer deposit address to request KYC on. It can be downloaded
+  as CSV and is also saved to `<trace>/lead_sheet.csv`.
+- **Heuristics:** peel-chain steps and gas-funder clusters.
+- **Raw data:** the transfers, addresses and trace settings, each downloadable.
+
+Token names and symbols come from whoever deployed the token, so they're
+treated as hostile. Tokens with markup in their names are dropped as spam
+during ingestion, and every label is stripped of HTML characters before it's
+added to the graph.
 
 ## Threat intel database
 

@@ -333,7 +333,9 @@ def annotate_nodes(nodes: pd.DataFrame, findings: Findings) -> pd.DataFrame:
 
 def load_trace(trace_dir: str | Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     d = Path(trace_dir)
-    return pd.read_csv(d / "edges.csv"), pd.read_csv(d / "nodes.csv")
+    # value_raw is a wei/base-unit integer that overflows int64; keep it as text.
+    edges = pd.read_csv(d / "edges.csv", dtype={"value_raw": str, "token_address": str, "tx_hash": str})
+    return edges, pd.read_csv(d / "nodes.csv")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -30,7 +30,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Iterable, Literal
+from typing import Any, Callable, Iterable, Literal
 
 import pandas as pd
 import requests
@@ -64,7 +64,7 @@ _IMPERSONATED_SYMBOLS = {v["symbol"].upper() for v in VERIFIED_TOKENS.values()} 
 
 _SPAM_TEXT = re.compile(
     r"(https?://|www\.|t\.me/|\.(com|io|org|net|xyz|app|site|top|finance|gift|vip|cc|me|pro)\b"
-    r"|visit|claim|reward|airdrop|voucher|bonus|redeem|\$\s?\d)",
+    r"|visit|claim|reward|airdrop|voucher|bonus|redeem|\$\s?\d|[<>{}])",
     re.IGNORECASE,
 )
 
@@ -452,7 +452,10 @@ class Tracer:
 
     # -- crawl ----------------------------------------------------------------
 
-    def run(self, seed: str) -> TraceResult:
+    def run(self, seed: str,
+            progress: Callable[[int, int, int, str], None] | None = None) -> TraceResult:
+        """Crawl from ``seed``. ``progress(hop, expanded, max_addresses, address)``
+        is called before each address is fetched."""
         seed = seed.lower()
         if not re.fullmatch(r"0x[0-9a-f]{40}", seed):
             raise ValueError(f"Not an Ethereum address: {seed}")
@@ -471,6 +474,8 @@ class Tracer:
                     node.stop_reason = "address_cap"
                     continue
                 log.info("hop %d  expanding %s (%d/%d)", hop, addr, expanded + 1, self.cfg.max_addresses)
+                if progress:
+                    progress(hop, expanded, self.cfg.max_addresses, addr)
                 transfers, funding, raw_count, truncated = self._fetch(addr)
                 expanded += 1
                 node.expanded, node.funding, node.raw_tx_count = True, funding, raw_count
