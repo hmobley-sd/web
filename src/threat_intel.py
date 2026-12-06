@@ -23,6 +23,7 @@ class Entity:
     tags: tuple[str, ...] = ()
     sanctions: dict = field(default_factory=dict, hash=False, compare=False)
     notes: str = ""
+    le_portal: str = ""
 
     @property
     def is_actively_sanctioned(self) -> bool:
@@ -45,6 +46,7 @@ class ThreatIntel:
                 tags=tuple(e.get("tags", ())),
                 sanctions=e.get("sanctions", {}),
                 notes=e.get("notes", ""),
+                le_portal=e.get("le_portal", ""),
             )
             self._by_addr[ent.address.lower()] = ent
 
